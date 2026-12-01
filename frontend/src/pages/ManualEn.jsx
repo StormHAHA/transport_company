@@ -1,6 +1,8 @@
+import Panel from '../components/ui/Panel.jsx'
+
 function Shot({ file, caption }) {
   return (
-    <figure className="shot">
+    <figure className="my-3">
       <img src={'/manual/' + file} alt={caption} onError={(e) => (e.currentTarget.style.display = 'none')} />
       <figcaption>{caption}</figcaption>
     </figure>
@@ -21,10 +23,9 @@ const sections = [
 
 export default function ManualEn() {
   return (
-    <section className="window view manual">
-      <div className="window-title">User manual</div>
-      <div className="window-body">
-        <nav className="toc">
+    <Panel title="User manual">
+      <div className="prose max-w-3xl text-ink dark:prose-invert prose-headings:text-ink prose-a:text-accent prose-strong:text-ink prose-th:text-ink prose-td:text-ink">
+        <nav className="not-prose rounded-lg bg-surface-2 px-4 py-3 [&_a]:text-accent [&_a:hover]:underline [&_ol]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6">
           <strong>Contents</strong>
           <ol>
             {sections.map(([id, title]) => (
@@ -48,7 +49,7 @@ export default function ManualEn() {
           The menu is built from your role permissions: you see only the items you have access to. The “Add”, “Edit” and
           “Delete” buttons appear only if your role is allowed to do so.
         </p>
-        <table className="grid small">
+        <table>
           <thead>
             <tr>
               <th>Role</th>
@@ -135,7 +136,7 @@ export default function ManualEn() {
             “Users” — create an account (login, full name, role, password), change the role, block it (clear “Active”)
             and reset the password. You cannot delete or block yourself.
           </li>
-          <li>“Roles” and “Role permissions” — which menu items a role sees and which actions (R, W, E, D) it may perform.</li>
+          <li>“Roles” and “Role permissions” — which menu items a role sees and which actions (R, W, E, D) it may perform. New permissions apply at once: the menu and buttons update without reloading the page, for other users when they return to the app window.</li>
           <li>“Audit log” — sign-ins, data changes, executed queries and errors. Read-only.</li>
         </ul>
         <Shot file="users.png" caption="Figure — Users" />
@@ -155,7 +156,7 @@ export default function ManualEn() {
         </p>
 
         <h3 id="errors">9. Possible errors</h3>
-        <table className="grid small">
+        <table>
           <thead>
             <tr>
               <th>Message</th>
@@ -206,6 +207,6 @@ export default function ManualEn() {
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   )
 }

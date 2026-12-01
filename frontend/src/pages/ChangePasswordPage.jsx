@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { changePassword } from '../api/auth.js'
+import Alert from '../components/ui/Alert.jsx'
+import Button from '../components/ui/Button.jsx'
+import { Buttons, Field, inputClass } from '../components/ui/Field.jsx'
+import Panel from '../components/ui/Panel.jsx'
 
 export default function ChangePasswordPage() {
   const { t } = useTranslation()
@@ -28,30 +32,35 @@ export default function ChangePasswordPage() {
     }
   }
 
+  const fields = [
+    ['old', oldPw, setOldPw, 'current-password'],
+    ['new', newPw, setNewPw, 'new-password'],
+    ['repeat', repeat, setRepeat, 'new-password'],
+  ]
+
   return (
-    <section className="window view narrow">
-      <div className="window-title">{t('password.title')}</div>
-      <form className="window-body" onSubmit={submit}>
-        <label>
-          {t('password.old')}
-          <input type="password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} autoComplete="current-password" />
-        </label>
-        <label>
-          {t('password.new')}
-          <input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" />
-        </label>
-        <label>
-          {t('password.repeat')}
-          <input type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" />
-        </label>
-        {error && <div className="error">{error}</div>}
-        {done && <div className="notice">{t('password.done')}</div>}
-        <div className="buttons">
-          <button type="submit" className="primary">
+    <Panel title={t('password.title')} narrow>
+      <form onSubmit={submit}>
+        {fields.map(([name, value, setValue, autoComplete]) => (
+          <Field key={name} label={t('password.' + name)} htmlFor={'pw-' + name}>
+            <input
+              id={'pw-' + name}
+              type="password"
+              className={inputClass}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              autoComplete={autoComplete}
+            />
+          </Field>
+        ))}
+        <Alert>{error}</Alert>
+        {done && <Alert kind="ok">{t('password.done')}</Alert>}
+        <Buttons>
+          <Button type="submit" variant="primary">
             {t('password.submit')}
-          </button>
-        </div>
+          </Button>
+        </Buttons>
       </form>
-    </section>
+    </Panel>
   )
 }

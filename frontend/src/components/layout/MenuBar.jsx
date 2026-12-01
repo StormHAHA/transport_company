@@ -1,61 +1,45 @@
-import { useEffect, useRef, useState } from 'react'
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext.jsx'
+import Button from '../ui/Button.jsx'
 
 export default function MenuBar({ onSelect }) {
   const { user, menu, logout } = useAuth()
   const { t } = useTranslation()
-  const [openId, setOpenId] = useState(null)
-  const barRef = useRef(null)
-
-  useEffect(() => {
-    const onClick = (e) => {
-      if (barRef.current && !barRef.current.contains(e.target)) setOpenId(null)
-    }
-    const onKey = (e) => e.key === 'Escape' && setOpenId(null)
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onClick)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
-
-  function choose(item) {
-    setOpenId(null)
-    onSelect(item)
-  }
 
   return (
-    <header className="menubar" ref={barRef}>
-      <nav className="menu-items" aria-label={t('app.mainMenu')}>
+    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-1">
+      <nav className="flex flex-wrap" aria-label={t('app.mainMenu')}>
         {menu.map((group) => (
-          <div key={group.id} className="menu-group">
-            <button
-              className={'menu-top' + (openId === group.id ? ' active' : '')}
-              aria-expanded={openId === group.id}
-              onClick={() => setOpenId(openId === group.id ? null : group.id)}
-              onMouseEnter={() => openId !== null && setOpenId(group.id)}
-            >
+          <Menu key={group.id} as="div" className="relative">
+            <MenuButton className="cursor-pointer rounded-md px-3 py-2 hover:bg-surface-2 data-open:bg-accent-soft data-open:text-accent">
               {group.title}
-            </button>
-            {openId === group.id && (
-              <div className="menu-dropdown">
-                {group.children.map((item) => (
-                  <button key={item.id} className="menu-item" onClick={() => choose(item)}>
+            </MenuButton>
+            <MenuItems
+              anchor="bottom start"
+              className="z-40 mt-1 min-w-60 rounded-lg border border-line bg-surface p-1 shadow-lg focus:outline-none"
+            >
+              {group.children.map((item) => (
+                <MenuItem key={item.id}>
+                  <button
+                    onClick={() => onSelect(item)}
+                    className="block w-full cursor-pointer rounded px-3 py-1.5 text-left data-focus:bg-accent-soft"
+                  >
                     {item.title}
                   </button>
-                ))}
-              </div>
-            )}
-          </div>
+                </MenuItem>
+              ))}
+            </MenuItems>
+          </Menu>
         ))}
       </nav>
-      <div className="menu-user">
+      <div className="flex items-center gap-3 text-sm">
         <span>
-          {user.full_name} <span className="muted">({t('roles.' + user.role, { defaultValue: user.role })})</span>
+          {user.full_name} <span className="text-muted">({t('roles.' + user.role, { defaultValue: user.role })})</span>
         </span>
-        <button onClick={logout}>{t('common.logout')}</button>
+        <Button size="sm" onClick={logout}>
+          {t('common.logout')}
+        </Button>
       </div>
     </header>
   )

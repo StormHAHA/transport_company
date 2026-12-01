@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useTranslation } from 'react-i18next'
 import * as authApi from '../api/auth.js'
 import { getToken, setOnUnauthorized, setToken } from '../api/client.js'
+import { useOnFocus } from '../hooks/useOnFocus.js'
 import { storage } from '../utils/storage.js'
 
 const AuthContext = createContext(null)
@@ -24,16 +25,24 @@ export function AuthProvider({ children }) {
 
   useEffect(() => setOnUnauthorized(logout), [logout])
 
+  // меню и права перечитываются без перезагрузки страницы
+  const refreshMenu = useCallback(
+    () =>
+      authApi
+        .getMenu()
+        .then((m) => {
+          setMenu(m)
+          setMenuError('')
+        })
+        .catch((err) => setMenuError(err.message)),
+    [],
+  )
+
   useEffect(() => {
-    if (!user) return
-    authApi
-      .getMenu()
-      .then((m) => {
-        setMenu(m)
-        setMenuError('')
-      })
-      .catch((err) => setMenuError(err.message))
-  }, [user, lang])
+    if (user) refreshMenu()
+  }, [user, lang, refreshMenu])
+
+  useOnFocus(refreshMenu, Boolean(user))
 
   const login = useCallback(async (loginName, password) => {
     const res = await authApi.login(loginName, password)
@@ -42,7 +51,18 @@ export function AuthProvider({ children }) {
     setUser(res.user)
   }, [])
 
-  const value = useMemo(() => ({ user, menu, menuError, login, logout }), [user, menu, menuError, login, logout])
+  const updateUser = useCallback((patch) => {
+    setUser((u) => {
+      const next = { ...u, ...patch }
+      storage.setJSON(USER_KEY, next)
+      return next
+    })
+  }, [])
+
+  const value = useMemo(
+    () => ({ user, menu, menuError, login, logout, refreshMenu, updateUser }),
+    [user, menu, menuError, login, logout, refreshMenu, updateUser],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import Alert from '../components/ui/Alert.jsx'
+import Button from '../components/ui/Button.jsx'
+import { Buttons, Field, inputClass } from '../components/ui/Field.jsx'
+import Panel from '../components/ui/Panel.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function LoginPage() {
@@ -33,26 +37,30 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <form className="window login" onSubmit={submit}>
-        <div className="window-title">{t('login.title')}</div>
-        <div className="window-body">
-          <p className="muted">{t('app.name')}</p>
-          <label>
-            {t('login.login')}
-            <input value={loginName} onChange={(e) => setLoginName(e.target.value)} autoFocus autoComplete="username" />
-          </label>
-          <label>
-            {t('login.password')}
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-          </label>
-          {error && <div className="error">{error}</div>}
-          <div className="buttons">
-            <button type="submit" className="primary" disabled={busy}>
+    <div className="grid min-h-screen place-items-center p-4">
+      <form onSubmit={submit} className="w-full max-w-sm">
+        <Panel title={t('login.title')}>
+          <p className="mb-4 text-muted">{t('app.name')}</p>
+          <Field label={t('login.login')} htmlFor="login">
+            <input id="login" className={inputClass} value={loginName} onChange={(e) => setLoginName(e.target.value)} autoFocus autoComplete="username" />
+          </Field>
+          <Field label={t('login.password')} htmlFor="password">
+            <input
+              id="password"
+              type="password"
+              className={inputClass}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+          </Field>
+          <Alert>{error}</Alert>
+          <Buttons>
+            <Button type="submit" variant="primary" disabled={busy}>
               {busy ? t('login.busy') : t('login.submit')}
-            </button>
-          </div>
-        </div>
+            </Button>
+          </Buttons>
+        </Panel>
       </form>
     </div>
   )

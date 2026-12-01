@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom'
 export default function NotFoundPage() {
   const { t } = useTranslation()
   return (
-    <div className="welcome">
-      <h1>{t('notFound.title')}</h1>
-      <p className="muted">
-        <Link to="/">{t('notFound.home')}</Link>
-      </p>
+    <div className="px-4 py-16 text-center">
+      <h1 className="mb-2 text-2xl font-semibold">{t('notFound.title')}</h1>
+      <Link to="/" className="text-accent hover:underline">
+        {t('notFound.home')}
+      </Link>
     </div>
   )
 }

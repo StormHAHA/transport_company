@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import Button from './Button.jsx'
+import { Buttons } from './Field.jsx'
 import Modal from './Modal.jsx'
 
 export default function ConfirmModal({ message, onConfirm, onCancel }) {
@@ -6,12 +8,12 @@ export default function ConfirmModal({ message, onConfirm, onCancel }) {
   return (
     <Modal title={t('confirm.title')} onClose={onCancel}>
       <p>{message}</p>
-      <div className="buttons">
-        <button className="danger" onClick={onConfirm} autoFocus>
+      <Buttons>
+        <Button variant="danger" onClick={onConfirm} data-autofocus>
           {t('common.delete')}
-        </button>
-        <button onClick={onCancel}>{t('common.cancel')}</button>
-      </div>
+        </Button>
+        <Button onClick={onCancel}>{t('common.cancel')}</Button>
+      </Buttons>
     </Modal>
   )
 }

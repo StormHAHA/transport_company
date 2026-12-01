@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import ManualEn from './ManualEn.jsx'
+import Panel from '../components/ui/Panel.jsx'
 
 function Shot({ file, caption }) {
   return (
-    <figure className="shot">
+    <figure className="my-3">
       <img src={'/manual/' + file} alt={caption} onError={(e) => (e.currentTarget.style.display = 'none')} />
       <figcaption>{caption}</figcaption>
     </figure>
@@ -26,10 +27,9 @@ export default function ManualPage() {
   const { i18n } = useTranslation()
   if (i18n.resolvedLanguage === 'en') return <ManualEn />
   return (
-    <section className="window view manual">
-      <div className="window-title">Руководство пользователя</div>
-      <div className="window-body">
-        <nav className="toc">
+    <Panel title="Руководство пользователя">
+      <div className="prose max-w-3xl text-ink dark:prose-invert prose-headings:text-ink prose-a:text-accent prose-strong:text-ink prose-th:text-ink prose-td:text-ink">
+        <nav className="not-prose rounded-lg bg-surface-2 px-4 py-3 [&_a]:text-accent [&_a:hover]:underline [&_ol]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6">
           <strong>Содержание</strong>
           <ol>
             {sections.map(([id, title]) => (
@@ -53,7 +53,7 @@ export default function ManualPage() {
           Меню строится по правам вашей роли: вы видите только те пункты, к которым у вас есть доступ. Кнопки
           «Добавить», «Изменить» и «Удалить» показываются, только если роли разрешены эти действия.
         </p>
-        <table className="grid small">
+        <table>
           <thead>
             <tr>
               <th>Роль</th>
@@ -141,7 +141,7 @@ export default function ManualPage() {
             «Пользователи» — добавление учётной записи (логин, ФИО, роль, пароль), смена роли, блокировка (снять флажок
             «Активен») и сброс пароля. Удалить или заблокировать самого себя нельзя.
           </li>
-          <li>«Роли» и «Права ролей» — какие пункты меню видит роль и какие действия (R, W, E, D) ей разрешены.</li>
+          <li>«Роли» и «Права ролей» — какие пункты меню видит роль и какие действия (R, W, E, D) ей разрешены. Новые права применяются сразу: меню и кнопки обновляются без перезагрузки страницы, у других пользователей — когда они вернутся в окно приложения.</li>
           <li>«Журнал действий» — входы, изменения данных, выполненные запросы и ошибки. Только просмотр.</li>
         </ul>
         <Shot file="users.png" caption="Рисунок — Пользователи" />
@@ -161,7 +161,7 @@ export default function ManualPage() {
         </p>
 
         <h3 id="errors">9. Возможные ошибки и решения</h3>
-        <table className="grid small">
+        <table>
           <thead>
             <tr>
               <th>Сообщение</th>
@@ -212,6 +212,6 @@ export default function ManualPage() {
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   )
 }

@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getAnalytics } from '../api/analytics.js'
 import ChartCard from '../components/charts/ChartCard.jsx'
+import Alert from '../components/ui/Alert.jsx'
+import Button from '../components/ui/Button.jsx'
+import { checkboxClass, inputClass } from '../components/ui/Field.jsx'
+import Panel from '../components/ui/Panel.jsx'
+import Toolbar from '../components/ui/Toolbar.jsx'
 import { useSettings } from '../context/SettingsContext.jsx'
 import { numberLocale } from '../i18n.js'
 import { chartTheme, fleetStateColor, requestStatusColor } from '../utils/chartColors.js'
@@ -63,45 +68,43 @@ export default function AnalyticsPage() {
 
   const kpi = data?.kpi
   return (
-    <section className="window view">
-      <div className="window-title">{t('analytics.title')}</div>
-      <div className="window-body">
-        <div className="toolbar filters">
-          <label>
-            {t('analytics.from')}
-            <input type="date" value={period.from} onChange={(e) => setPeriod({ ...period, from: e.target.value })} />
-          </label>
-          <label>
-            {t('analytics.to')}
-            <input type="date" value={period.to} onChange={(e) => setPeriod({ ...period, to: e.target.value })} />
-          </label>
-          {PRESETS.map(([title, make]) => (
-            <button key={title} onClick={() => setPeriod(make())}>
-              {t(title)}
-            </button>
-          ))}
-          <button className="primary" onClick={load} disabled={loading}>
-            {loading ? t('analytics.loading') : t('analytics.refresh')}
-          </button>
-          <label className="inline">
-            <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-            {t('analytics.auto', { sec: AUTO_REFRESH_SEC })}
-          </label>
-          {updatedAt && <span className="muted">{t('analytics.updatedAt', { time: updatedAt.toLocaleTimeString(numberLocale()) })}</span>}
-        </div>
-        {error && <div className="error">{error}</div>}
+    <Panel title={t('analytics.title')}>
+      <Toolbar>
+        <label className="flex items-center gap-1.5">
+          <span className="text-sm text-muted">{t('analytics.from')}</span>
+          <input type="date" className={inputClass + ' w-auto'} value={period.from} onChange={(e) => setPeriod({ ...period, from: e.target.value })} />
+        </label>
+        <label className="flex items-center gap-1.5">
+          <span className="text-sm text-muted">{t('analytics.to')}</span>
+          <input type="date" className={inputClass + ' w-auto'} value={period.to} onChange={(e) => setPeriod({ ...period, to: e.target.value })} />
+        </label>
+        {PRESETS.map(([title, make]) => (
+          <Button key={title} onClick={() => setPeriod(make())}>
+            {t(title)}
+          </Button>
+        ))}
+        <Button variant="primary" onClick={load} disabled={loading}>
+          {loading ? t('analytics.loading') : t('analytics.refresh')}
+        </Button>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className={checkboxClass} checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+          {t('analytics.auto', { sec: AUTO_REFRESH_SEC })}
+        </label>
+        {updatedAt && <span className="text-sm text-muted">{t('analytics.updatedAt', { time: updatedAt.toLocaleTimeString(numberLocale()) })}</span>}
+      </Toolbar>
+      <Alert>{error}</Alert>
 
-        {kpi && (
-          <>
-            <div className="kpi-row">
-              <Kpi title={t('analytics.kpiRequests')} value={num(kpi.requests)} note={t('analytics.kpiDone', { count: num(kpi.requests_done) })} />
-              <Kpi title={t('analytics.kpiWaybills')} value={num(kpi.waybills)} />
-              <Kpi title={t('analytics.kpiDistance')} value={num(kpi.distance_km) + ' ' + t('analytics.unitKm')} />
-              <Kpi title={t('analytics.kpiFuelCost')} value={money(kpi.fuel_cost)} />
-              <Kpi title={t('analytics.kpiContracts')} value={money(kpi.contracts_sum)} />
-            </div>
+      {kpi && (
+        <>
+          <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+            <Kpi title={t('analytics.kpiRequests')} value={num(kpi.requests)} note={t('analytics.kpiDone', { count: num(kpi.requests_done) })} />
+            <Kpi title={t('analytics.kpiWaybills')} value={num(kpi.waybills)} />
+            <Kpi title={t('analytics.kpiDistance')} value={num(kpi.distance_km) + ' ' + t('analytics.unitKm')} />
+            <Kpi title={t('analytics.kpiFuelCost')} value={money(kpi.fuel_cost)} />
+            <Kpi title={t('analytics.kpiContracts')} value={money(kpi.contracts_sum)} />
+          </div>
 
-            <div className="chart-grid">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <ChartCard
                 title={t('analytics.chartByMonth')}
                 kind="bar"
@@ -160,20 +163,19 @@ export default function AnalyticsPage() {
                 items={data.fleet_state}
                 colors={data.fleet_state.map((i) => fleetStateColor(i.label, theme))}
               />
-            </div>
-          </>
-        )}
-      </div>
-    </section>
+          </div>
+        </>
+      )}
+    </Panel>
   )
 }
 
 function Kpi({ title, value, note }) {
   return (
-    <div className="kpi">
-      <div className="kpi-title">{title}</div>
-      <div className="kpi-value">{value}</div>
-      {note && <div className="kpi-note">{note}</div>}
+    <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
+      <div className="text-sm text-muted">{title}</div>
+      <div className="text-2xl font-semibold tabular-nums">{value}</div>
+      {note && <div className="text-xs text-muted">{note}</div>}
     </div>
   )
 }

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as tablesApi from '../../api/tables.js'
 import { columnTitle, defaultValue, ENUMS, inputKind } from '../../utils/columns.js'
+import Alert from '../ui/Alert.jsx'
+import Button from '../ui/Button.jsx'
+import { Buttons, checkboxClass, inputClass } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 
 const isRequired = (col) => !col.nullable && col.default === null && col.name !== 'id'
@@ -71,7 +74,7 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
     const common = {
       id: 'f-' + col.name,
       'aria-invalid': errorField === col.name,
-      className: errorField === col.name ? 'invalid' : undefined,
+      className: inputClass,
     }
     switch (kind) {
       case 'fk':
@@ -95,7 +98,7 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
           </select>
         )
       case 'bool':
-        return <input {...common} type="checkbox" checked={value === true} onChange={(e) => set(col.name, e.target.checked)} />
+        return <input {...common} className={checkboxClass} type="checkbox" checked={value === true} onChange={(e) => set(col.name, e.target.checked)} />
       case 'number':
         return (
           <input {...common} type="number" step={col.type === 'numeric' ? 'any' : '1'} value={value} onChange={(e) => set(col.name, e.target.value)} />
@@ -111,25 +114,23 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
 
   return (
     <Modal title={t(row ? 'form.editTitle' : 'form.addTitle', { title })} onClose={onClose}>
-      <form onSubmit={submit} className="record-form">
+      <form onSubmit={submit}>
         {columns.map((col) => (
-          <div key={col.name} className="form-row">
-            <label htmlFor={'f-' + col.name}>
+          <div key={col.name} className="mb-2 grid items-center gap-1 sm:grid-cols-[40%_1fr] sm:gap-3">
+            <label htmlFor={'f-' + col.name} className="text-sm">
               {columnTitle(col.name)}
-              {isRequired(col) && <span className="req"> *</span>}
+              {isRequired(col) && <span className="text-danger"> *</span>}
             </label>
             {field(col)}
           </div>
         ))}
-        {error && <div className="error">{error}</div>}
-        <div className="buttons">
-          <button type="submit" className="primary" disabled={busy}>
+        <Alert>{error}</Alert>
+        <Buttons>
+          <Button type="submit" variant="primary" disabled={busy}>
             {t('common.save')}
-          </button>
-          <button type="button" onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-        </div>
+          </Button>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
+        </Buttons>
       </form>
     </Modal>
   )

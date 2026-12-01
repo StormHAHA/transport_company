@@ -4,6 +4,7 @@ import { ArcElement, BarElement, CategoryScale, Chart as ChartJS, Legend, Linear
 import { Bar, Doughnut } from 'react-chartjs-2'
 import { numberLocale } from '../../i18n.js'
 import { downloadCSV, toCSV, today } from '../../utils/csv.js'
+import Button from '../ui/Button.jsx'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend)
 
@@ -94,36 +95,38 @@ export default function ChartCard({ title, kind, items, colors, theme, unit = ''
 
   const empty = items.length === 0
   return (
-    <div className="chart-card">
-      <div className="chart-head">
-        <h3>{title}</h3>
-        <div className="chart-actions">
-          <button onClick={() => setAsTable(!asTable)} disabled={empty}>
+    <div className="min-w-0 rounded-lg border border-line p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="font-semibold">{title}</h3>
+        <div className="flex gap-1">
+          <Button size="sm" onClick={() => setAsTable(!asTable)} disabled={empty}>
             {asTable ? t('chart.chart') : t('chart.table')}
-          </button>
-          <button onClick={exportPNG} disabled={empty || asTable} title={t('chart.pngHint')}>
+          </Button>
+          <Button size="sm" onClick={exportPNG} disabled={empty || asTable} title={t('chart.pngHint')}>
             PNG
-          </button>
-          <button onClick={exportCSV} disabled={empty}>
+          </Button>
+          <Button size="sm" onClick={exportCSV} disabled={empty}>
             CSV
-          </button>
+          </Button>
         </div>
       </div>
-      <div className="chart-body">
-        {empty && <div className="empty">{t('chart.empty')}</div>}
+      <div className="relative h-64 overflow-auto">
+        {empty && <div className="grid h-full place-items-center text-muted">{t('chart.empty')}</div>}
         {!empty && asTable && (
-          <table className="grid">
+          <table className="w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th>{t('chart.metric')}</th>
-                <th>{unit ? t('chart.valueUnit', { unit }) : t('chart.value')}</th>
+                <th className="sticky top-0 border-b border-line bg-surface-2 px-2 py-1.5 text-left">{t('chart.metric')}</th>
+                <th className="sticky top-0 border-b border-line bg-surface-2 px-2 py-1.5 text-right">
+                  {unit ? t('chart.valueUnit', { unit }) : t('chart.value')}
+                </th>
               </tr>
             </thead>
             <tbody>
               {items.map((i) => (
                 <tr key={i.label}>
-                  <td>{i.label}</td>
-                  <td className="num">{fmt(i.value)}</td>
+                  <td className="border-b border-line px-2 py-1">{i.label}</td>
+                  <td className="border-b border-line px-2 py-1 text-right tabular-nums">{fmt(i.value)}</td>
                 </tr>
               ))}
             </tbody>
