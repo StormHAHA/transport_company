@@ -7,6 +7,7 @@ import Button from '../components/ui/Button.jsx'
 import ConfirmModal from '../components/ui/ConfirmModal.jsx'
 import { Buttons, checkboxClass, inputClass } from '../components/ui/Field.jsx'
 import Modal from '../components/ui/Modal.jsx'
+import ModalPresence from '../components/ui/ModalPresence.jsx'
 import Panel from '../components/ui/Panel.jsx'
 import Toolbar from '../components/ui/Toolbar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -106,10 +107,14 @@ export default function UsersPage() {
       />
       <div className="mt-2 text-sm text-muted">{t('users.count', { count: users.length })}</div>
 
-      {form && <UserForm user={form.user} roles={roles} onClose={() => setForm(null)} onSaved={onSaved} />}
-      {confirm && selected && (
-        <ConfirmModal message={t('users.deleteConfirm', { login: selected.login })} onConfirm={doDelete} onCancel={() => setConfirm(false)} />
-      )}
+      <ModalPresence>
+        {form && <UserForm user={form.user} roles={roles} onClose={() => setForm(null)} onSaved={onSaved} />}
+      </ModalPresence>
+      <ModalPresence>
+        {confirm && selected && (
+          <ConfirmModal message={t('users.deleteConfirm', { login: selected.login })} onConfirm={doDelete} onCancel={() => setConfirm(false)} />
+        )}
+      </ModalPresence>
     </Panel>
   )
 }
@@ -151,10 +156,10 @@ function UserForm({ user, roles, onClose, onSaved }) {
     <Modal title={t(user ? 'users.editUser' : 'users.newUser')} onClose={onClose}>
       <form onSubmit={submit}>
         <Row id="u-login" label={t('users.colLogin')} required>
-          <input id="u-login" className={inputClass} aria-invalid={errorField === 'login'} value={values.login} maxLength={50} onChange={(e) => set('login', e.target.value)} />
+          <input id="u-login" className={inputClass} aria-invalid={errorField === 'login'} placeholder={t('users.loginHint')} value={values.login} maxLength={50} onChange={(e) => set('login', e.target.value)} />
         </Row>
         <Row id="u-name" label={t('users.colFullName')}>
-          <input id="u-name" className={inputClass} aria-invalid={errorField === 'full_name'} value={values.full_name} maxLength={100} onChange={(e) => set('full_name', e.target.value)} />
+          <input id="u-name" className={inputClass} aria-invalid={errorField === 'full_name'} placeholder={t('users.fullNameHint')} value={values.full_name} maxLength={100} onChange={(e) => set('full_name', e.target.value)} />
         </Row>
         <Row id="u-role" label={t('users.colRole')} required>
           <select id="u-role" className={inputClass} aria-invalid={errorField === 'role_id'} value={values.role_id} onChange={(e) => set('role_id', e.target.value)}>

@@ -11,6 +11,7 @@ import Alert from '../ui/Alert.jsx'
 import Button from '../ui/Button.jsx'
 import ConfirmModal from '../ui/ConfirmModal.jsx'
 import { inputClass } from '../ui/Field.jsx'
+import ModalPresence from '../ui/ModalPresence.jsx'
 import Panel from '../ui/Panel.jsx'
 import Toolbar from '../ui/Toolbar.jsx'
 import DataTable from './DataTable.jsx'
@@ -186,10 +187,14 @@ export default function TableView({ table, title }) {
         {rows.length >= 1000 ? t('table.limited') : ''}
       </div>
 
-      {form && <RecordForm table={table} title={title} meta={meta} row={form.row} onSaved={onSaved} onClose={() => setForm(null)} />}
-      {confirm && selected && (
-        <ConfirmModal message={t('table.deleteConfirm', { id: selected.id, table: title })} onConfirm={doDelete} onCancel={() => setConfirm(false)} />
-      )}
+      <ModalPresence>
+        {form && <RecordForm table={table} title={title} meta={meta} row={form.row} onSaved={onSaved} onClose={() => setForm(null)} />}
+      </ModalPresence>
+      <ModalPresence>
+        {confirm && selected && (
+          <ConfirmModal message={t('table.deleteConfirm', { id: selected.id, table: title })} onConfirm={doDelete} onCancel={() => setConfirm(false)} />
+        )}
+      </ModalPresence>
     </Panel>
   )
 }

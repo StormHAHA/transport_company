@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { pathForItem } from '../../utils/menu.js'
 import AboutModal from '../AboutModal.jsx'
 import Alert from '../ui/Alert.jsx'
+import ModalPresence from '../ui/ModalPresence.jsx'
 import MenuBar from './MenuBar.jsx'
 
 export default function AppLayout() {
@@ -25,7 +26,7 @@ export default function AppLayout() {
         <Alert>{menuError}</Alert>
         <Outlet context={{ onSelect }} />
       </main>
-      {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+      <ModalPresence>{aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}</ModalPresence>
     </div>
   )
 }

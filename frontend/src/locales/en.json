@@ -50,6 +50,8 @@
     "hotkeyDelete": "Delete key"
   },
   "form": {
+    "choose": "Select a value",
+    "notSet": "Not specified",
     "editTitle": "Edit: {{title}}",
     "addTitle": "New: {{title}}",
     "fillField": "Fill in “{{field}}”"
@@ -58,6 +60,8 @@
     "title": "Confirmation"
   },
   "users": {
+    "loginHint": "ivanov_ii",
+    "fullNameHint": "Ivanov Ivan Ivanovich",
     "title": "Users",
     "colId": "#",
     "colLogin": "Login",
@@ -76,6 +80,9 @@
     "deleteConfirm": "Delete user “{{login}}”?"
   },
   "password": {
+    "oldHint": "current password",
+    "newHint": "at least 6 characters",
+    "repeatHint": "new password again",
     "title": "Change password",
     "old": "Old password",
     "new": "New password",

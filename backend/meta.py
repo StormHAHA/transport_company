@@ -16,7 +16,7 @@ class Column:
     ref: str | None
 
 
-# pg_catalog вместо information_schema, иначе не видны DEFAULT и внешние ключи
+# pg_catalog
 META_SQL = """
 SELECT a.attname AS name,
        CASE WHEN a.atttypid = 1042 THEN 'bpchar' ELSE format_type(a.atttypid, NULL) END AS type,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import RoadScene from '../components/RoadScene.jsx'
 import Alert from '../components/ui/Alert.jsx'
 import Button from '../components/ui/Button.jsx'
 import { Buttons, Field, inputClass } from '../components/ui/Field.jsx'
@@ -37,8 +38,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm">
+    <div className="scene-sky relative grid min-h-screen place-items-center overflow-hidden p-4 pb-40">
+      <RoadScene className="absolute inset-0" />
+      <form onSubmit={submit} className="relative w-full max-w-sm">
         <Panel title={t('login.title')}>
           <p className="mb-4 text-muted">{t('app.name')}</p>
           <Field label={t('login.login')} htmlFor="login">

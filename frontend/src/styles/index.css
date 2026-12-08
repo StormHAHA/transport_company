@@ -18,6 +18,7 @@
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --font-app: var(--app-font);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
@@ -35,6 +36,15 @@
   --ok: #1e6b34;
   --ok-soft: #e6f4ea;
   --app-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --scene-sun: #f6bd4b;
+  --scene-cloud: #ffffff;
+  --scene-cab: #e9edf3;
+  --scene-glass: #9fc0e8;
+  --scene-dark: #2a3140;
+  --scene-road: #565f70;
+  --scene-dash: #dfe4ec;
+  --scene-far: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --scene-near: color-mix(in srgb, var(--accent) 42%, var(--surface));
   color-scheme: light;
 }
 
@@ -52,6 +62,13 @@
   --danger-soft: #3a2220;
   --ok: #8fd19e;
   --ok-soft: #1f3326;
+  --scene-sun: #d5deee;
+  --scene-cloud: #2d3542;
+  --scene-cab: #c3cbd8;
+  --scene-glass: #36517a;
+  --scene-dark: #0c0f14;
+  --scene-road: #2b313c;
+  --scene-dash: #7b8698;
   color-scheme: dark;
 }
 
@@ -72,4 +89,33 @@
   :focus-visible {
     @apply outline-2 outline-offset-1 outline-accent;
   }
+}
+
+/* сцена с грузовиком на стартовом экране и странице входа */
+.scene-sky { background: linear-gradient(var(--accent-soft), var(--surface)); }
+.scene-sun { background: var(--scene-sun); }
+.scene-halo { background: var(--scene-sun); opacity: 0.2; }
+.scene-beam { fill: #ffd76a; opacity: 0; }
+[data-theme='dark'] .scene-beam { opacity: 0.14; }
+
+@keyframes scene-scroll { to { transform: translateX(var(--tile)); } }
+@keyframes scene-spin { to { transform: rotate(1turn); } }
+@keyframes scene-bob { to { transform: translateY(-2px); } }
+@keyframes scene-breathe { to { transform: scale(1.3); opacity: 0.1; } }
+@keyframes scene-arrive { from { transform: translateX(-60vw); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* дорога едет 80 px/с, колесо длиной 82 px делает оборот за секунду */
+  .scene-layer { animation: scene-scroll linear infinite; }
+  .scene-wheel { animation: scene-spin 1s linear infinite; }
+  .scene-body { animation: scene-bob 0.7s ease-in-out infinite alternate; }
+  .scene-halo { animation: scene-breathe 3s ease-in-out infinite alternate; }
+  .scene-truck { animation: scene-arrive 1.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .home-card { animation: card-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .home-card { transition: translate 0.2s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.2s ease; }
+  .home-card:hover { translate: 0 -3px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.1); }
 }

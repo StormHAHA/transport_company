@@ -83,6 +83,7 @@ export default function DocumentPage() {
         value={sql}
         spellCheck={false}
         aria-label="SQL"
+        placeholder="SELECT * FROM заявки"
         onChange={(e) => setSql(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run()

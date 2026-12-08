@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as tablesApi from '../../api/tables.js'
-import { columnTitle, defaultValue, ENUMS, inputKind } from '../../utils/columns.js'
+import { columnTitle, defaultValue, ENUMS, inputKind, placeholder } from '../../utils/columns.js'
 import Alert from '../ui/Alert.jsx'
 import Button from '../ui/Button.jsx'
 import { Buttons, checkboxClass, inputClass } from '../ui/Field.jsx'
@@ -76,11 +76,13 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
       'aria-invalid': errorField === col.name,
       className: inputClass,
     }
+    const hint = placeholder(table, col.name)
+    const emptyOption = <option value="">{t(isRequired(col) ? 'form.choose' : 'form.notSet')}</option>
     switch (kind) {
       case 'fk':
         return (
           <select {...common} value={value} onChange={(e) => set(col.name, e.target.value)}>
-            <option value="">—</option>
+            {emptyOption}
             {(options[col.name] || []).map((o) => (
               <option key={o.id} value={o.id}>
                 {o.label}
@@ -91,7 +93,7 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
       case 'enum':
         return (
           <select {...common} value={value} onChange={(e) => set(col.name, e.target.value)}>
-            {col.nullable && <option value="">—</option>}
+            {col.nullable && emptyOption}
             {ENUMS[table + '.' + col.name].map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -101,14 +103,21 @@ export default function RecordForm({ table, title, meta, row, onSaved, onClose }
         return <input {...common} className={checkboxClass} type="checkbox" checked={value === true} onChange={(e) => set(col.name, e.target.checked)} />
       case 'number':
         return (
-          <input {...common} type="number" step={col.type === 'numeric' ? 'any' : '1'} value={value} onChange={(e) => set(col.name, e.target.value)} />
+          <input
+            {...common}
+            type="number"
+            step={col.type === 'numeric' ? 'any' : '1'}
+            placeholder={hint}
+            value={value}
+            onChange={(e) => set(col.name, e.target.value)}
+          />
         )
       case 'date':
         return <input {...common} type="date" value={value} onChange={(e) => set(col.name, e.target.value)} />
       case 'datetime':
         return <input {...common} type="datetime-local" value={value} onChange={(e) => set(col.name, e.target.value)} />
       default:
-        return <input {...common} value={value} maxLength={col.max_length || undefined} onChange={(e) => set(col.name, e.target.value)} />
+        return <input {...common} placeholder={hint} value={value} maxLength={col.max_length || undefined} onChange={(e) => set(col.name, e.target.value)} />
     }
   }
 

@@ -47,6 +47,7 @@ export default function ChangePasswordPage() {
               id={'pw-' + name}
               type="password"
               className={inputClass}
+              placeholder={t('password.' + name + 'Hint')}
               value={value}
               onChange={(e) => setValue(e.target.value)}
               autoComplete={autoComplete}
